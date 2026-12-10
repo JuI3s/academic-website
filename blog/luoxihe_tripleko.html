@@ -1,138 +1,58 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="author" content="Julius Zhang" />
-  <meta name="dcterms.date" content="2026-12-09" />
-  <title>How AI can lose a Go game</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How AI can lose a Go game &mdash; Julius Zhang</title>
+  <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://jui3s.github.io/blog/luoxihe_tripleko.html" />
-  <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
-    }
-    /* CSS for citations */
-    div.csl-bib-body { }
-    div.csl-entry {
-      clear: both;
-    }
-    .hanging-indent div.csl-entry {
-      margin-left:2em;
-      text-indent:-2em;
-    }
-    div.csl-left-margin {
-      min-width:2em;
-      float:left;
-    }
-    div.csl-right-inline {
-      margin-left:2em;
-      padding-left:1em;
-    }
-    div.csl-indent {
-      margin-left: 2em;
-    }  </style>
-  <link rel="stylesheet" href="../assets/style.css" />
-  <script defer=""
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
-  type="text/javascript"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=33" />
+  <script>
+    MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] } };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">How AI can lose a Go game</h1>
-<p class="author">Julius Zhang</p>
-<p class="date">2026-12-09</p>
-</header>
-<p><span class="math display">\[
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\Q}{\mathbb{Q}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-\newcommand{\F}{\mathbb{F}}
-\newcommand{\OK}{\mathcal{O}_K}
-\newcommand{\Tr}{\operatorname{Tr}}
-\newcommand{\N}{\operatorname{N}}
-\newcommand{\disc}{\operatorname{disc}}
-\newcommand{\rk}{\operatorname{rk}}
-\]</span></p>
-<section id="罗洗河-vs-최철한" class="level1">
-<h1>罗洗河 vs 최철한</h1>
-<p>This is a short note on a surprising failure mode in superhuman Go
-AI.</p>
-<p>In the deciding game of their 2005–06 Samsung Cup semifinal, Luo Xihe
-and Choi Cheol-han played one of the most extraordinary games in modern
-Go history, featuring a triple-ko position that Luo famously resolved
-through an ingenious sacrifice. <a
-href="https://www.joongang.co.kr/article/2154362"><em>JoongAng
-Ilbo</em>’s game commentary (in Korean)</a> walks through some of the
-key moves.</p>
-<p>For readers unfamiliar with Go, ask Google or an LLM for a quick
-overview before reading on. A central feature of the game is the
-<em>ko</em> fight, which prevents certain cyclic game states and
-introduces major strategic complexity, often with intense psychological
-pressure in practice. If you are a complexity theorist, ko fights should
-be especially interesting because they connect to well-known complexity
-classes. In rare situations, a triple ko can occur, creating a cycle in
-which the game would never end under Japanese rules. In this game, Luo
-could have forced a triple ko, but instead chose a large sacrifice to
-profit elsewhere and eventually win.</p>
-<p>Because Go AI is now superhuman, it is hard to believe that AI
-analysis could recommend an endgame plan that makes Black (Choi) lose
-immediately.</p>
-<p>In the position below, KataGo (with 500 Monte Carlo playouts)
-recommends that Black cut and divide the white stones, estimating that
-this move gives Black a greater than 90% chance of winning. <img
-src="../media/gogame1.png" style="width:85.0%" /></p>
-<p>This is completely wrong. The continuation below shows that White can
-gain enough liberties to kill the large neighboring Black group, or
-rescue the huge group of white stones being surrounded in the middle
-with a ko. This is not hard for professional players to read out,
-because each move in the relevant sequence has only a few plausible
-continuations. The fact that KataGo makes this kind of rookie mistake is
-surreal. KataGo still gives Black a greater than 90% chance of winning
-in the position below, but if you keep playing its suggested moves, it
-eventually recognizes that White is winning.</p>
-<p><img src="../media/gogame2.png" style="width:85.0%" /></p>
-</section>
-<section id="reinforcement-learning" class="level1">
-<h1>Reinforcement learning</h1>
-<p>Adversarial failure modes are now well documented in papers such as
-<a href="https://proceedings.mlr.press/v202/wang23g.html">Adversarial
-Policies Beat Superhuman Go AIs</a> <span class="citation"
-data-cites="wang2023adversarial-go">(Wang et al. 2023)</span>. This
-example is especially interesting because it comes from a famous real
-match. My guess is that the weakness comes from future move planning
-that depends on delicate liberty counting, which can be brittle for the
-AI in this position. Perhaps the triple-ko possibility also confuses the
-evaluation. That is only a hypothesis, and it somewhat clashes with the
-usual intuition that Go AI is extremely strong in complicated midgame
-situations. The only supporting intuition I have is that the relevant
-search tree here is deep and narrow rather than wide and shallow, which
-may help explain why the engine made the mistake while human
-professionals did not.</p>
-<div id="refs" class="references csl-bib-body hanging-indent"
-role="list">
-<div id="ref-wang2023adversarial-go" class="csl-entry" role="listitem">
-Wang, Tony T., Adam Gleave, Tom Tseng, et al. 2023. <span>“Adversarial
-Policies Beat Superhuman Go <span>AI</span>s.”</span> <em>Proceedings of
-the 40th International Conference on Machine Learning</em>, Proceedings
-of machine learning research, vol. 202: 35655–739. <a
-href="https://proceedings.mlr.press/v202/wang23g.html">https://proceedings.mlr.press/v202/wang23g.html</a>.
-</div>
-</div>
-</section>
+  <main class="container">
+    <nav class="post-nav"><a href="index.html">&larr; Technical Blog</a></nav>
+    <article class="post">
+      <h1 class="post-title">How AI can lose a Go game</h1>
+      <p class="post-date">9 December 2026</p>
+      <p class="post-tags">
+        <a href="index.html?tag=machine-learning">Machine Learning</a>
+      </p>
+
+      <h2 id="luo-xihe">罗洗河 vs 최철한</h2>
+
+      <p>This is a short note on a surprising failure mode in superhuman Go AI.</p>
+
+      <p>In the deciding game of their 2005&ndash;06 Samsung Cup semifinal, Luo Xihe and Choi Cheol-han played one of the most extraordinary games in modern Go history, featuring a triple-ko position that Luo famously resolved through an ingenious sacrifice. <a href="https://www.joongang.co.kr/article/2154362" target="_blank" rel="noopener"><em>JoongAng Ilbo</em>&rsquo;s game commentary (in Korean)</a> walks through some of the key moves.</p>
+
+      <p>For readers unfamiliar with Go, ask Google or an LLM for a quick overview before reading on. A central feature of the game is the <em>ko</em> fight, which prevents certain cyclic game states and introduces major strategic complexity, often with intense psychological pressure in practice. If you are a complexity theorist, ko fights should be especially interesting because they connect to well-known complexity classes. In rare situations, a triple ko can occur, creating a cycle in which the game would never end under Japanese rules. In this game, Luo could have forced a triple ko, but instead chose a large sacrifice to profit elsewhere and eventually win.</p>
+
+      <p>Because Go AI is now superhuman, it is hard to believe that AI analysis could recommend an endgame plan that makes Black (Choi) lose immediately.</p>
+
+      <p>In the position below, KataGo (with 500 Monte Carlo playouts) recommends that Black cut and divide the white stones, estimating that this move gives Black a greater than 90% chance of winning.</p>
+
+      <img src="../media/gogame1.png" alt="KataGo's recommended cut in the Luo Xihe game" />
+
+      <p>This is completely wrong. The continuation below shows that White can gain enough liberties to kill the large neighboring Black group, or rescue the huge group of white stones being surrounded in the middle with a ko. This is not hard for professional players to read out, because each move in the relevant sequence has only a few plausible continuations. The fact that KataGo makes this kind of rookie mistake is surreal. KataGo still gives Black a greater than 90% chance of winning in the position below, but if you keep playing its suggested moves, it eventually recognizes that White is winning.</p>
+
+      <img src="../media/gogame2.png" alt="Continuation in which White wins the group" />
+
+      <h2>Reinforcement learning</h2>
+
+      <p>Adversarial failure modes are now well documented in papers such as <a href="https://proceedings.mlr.press/v202/wang23g.html" target="_blank" rel="noopener">Adversarial Policies Beat Superhuman Go AIs</a> (Wang et al. 2023). This example is especially interesting because it comes from a famous real match. My guess is that the weakness comes from future move planning that depends on delicate liberty counting, which can be brittle for the AI in this position. Perhaps the triple-ko possibility also confuses the evaluation. That is only a hypothesis, and it somewhat clashes with the usual intuition that Go AI is extremely strong in complicated midgame situations. The only supporting intuition I have is that the relevant search tree here is deep and narrow rather than wide and shallow, which may help explain why the engine made the mistake while human professionals did not.</p>
+
+      <h2>References</h2>
+      <ul class="bib-list">
+        <li>Wang, Tony T., Adam Gleave, Tom Tseng, et al. 2023. &ldquo;Adversarial Policies Beat Superhuman Go AIs.&rdquo; <em>Proceedings of the 40th International Conference on Machine Learning</em>, Proceedings of Machine Learning Research, vol. 202: 35655&ndash;739. <a href="https://proceedings.mlr.press/v202/wang23g.html">https://proceedings.mlr.press/v202/wang23g.html</a>.</li>
+      </ul>
+    </article>
+  </main>
+  <script src="toc.js?v=4"></script>
 </body>
 </html>
