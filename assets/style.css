@@ -1,0 +1,193 @@
+/* html-docs-starter / style.css */
+
+:root {
+  --bg: #fdfdfd;
+  --fg: #1a1a1a;
+  --fg-muted: #555;
+  --accent: #2c5282;
+  --border: #d0d0d0;
+  --code-bg: #f5f5f0;
+  --code-border: #e0ddd4;
+  --thm-bg: #f0f4f8;
+  --thm-border: #2c5282;
+  --proof-bg: #fafafa;
+  --font-body: "Source Serif 4", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+  --font-heading: "Source Sans 3", "Helvetica Neue", Helvetica, sans-serif;
+  --measure: 42em;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--fg);
+  background: var(--bg);
+  max-width: var(--measure);
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Title block --- */
+header#title-block-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+header#title-block-header h1.title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+  line-height: 1.2;
+}
+
+header#title-block-header .author,
+header#title-block-header .date {
+  font-family: var(--font-heading);
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* --- Headings --- */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+
+/* --- Paragraphs --- */
+p { margin: 0 0 1rem; }
+
+/* --- Links --- */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* --- Inline code --- */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 3px;
+  padding: 0.15em 0.35em;
+}
+
+/* --- Code blocks --- */
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 4px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Language label */
+pre[class*="sourceCode"]::before {
+  content: attr(data-lang);
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  margin-bottom: 0.5rem;
+}
+
+div.sourceCode { position: relative; }
+
+/* --- Math --- */
+.math.display {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+/* --- Theorem / proof divs (pandoc fenced divs) --- */
+div.theorem {
+  background: var(--thm-bg);
+  border-left: 3px solid var(--thm-border);
+  padding: 1rem 1.2rem;
+  margin: 1.5rem 0;
+  border-radius: 2px;
+}
+
+div.proof {
+  background: var(--proof-bg);
+  border-left: 3px solid var(--border);
+  padding: 0.8rem 1.2rem;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+}
+
+/* --- Lists --- */
+ul, ol {
+  padding-left: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+li { margin-bottom: 0.3rem; }
+
+/* --- Horizontal rules --- */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+/* --- Tables --- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+  font-size: 0.92rem;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+th {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  background: var(--code-bg);
+}
+
+/* --- Print --- */
+@media print {
+  body { max-width: none; margin: 0; font-size: 11pt; }
+  pre { white-space: pre-wrap; word-break: break-all; }
+  a { color: var(--fg); }
+}
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+  body { font-size: 16px; margin: 1.5rem auto; }
+  h1 { font-size: 1.3rem; }
+  pre { font-size: 0.78rem; padding: 0.75rem; }
+}
